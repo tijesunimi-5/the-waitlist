@@ -106,10 +106,36 @@ export default function WaitlistHub() {
     setTimeout(() => setToast({ message: "", visible: false }), 4000);
   };
 
-  const toggleProject = (id: string) => {
-    setSelectedProjects((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
-    );
+  const toggleProject = (id: string, title: string) => {
+    let newProjects: string[];
+
+    // Check if we are adding or removing
+    if (selectedProjects.includes(id)) {
+      newProjects = selectedProjects.filter((p) => p !== id);
+      if (newProjects.length === 0) {
+        showToast("You are no longer on any waitlist.");
+      } else {
+        showToast(`Removed ${title} from your list.`);
+      }
+    } else {
+      newProjects = [...selectedProjects, id];
+      showToast(`Added ${title} to your waitlist! 🚀`);
+    }
+
+    // Update local state so UI changes instantly
+    setSelectedProjects(newProjects);
+
+    // BACKGROUND AUTO-SYNC: If we know their email, save it to the DB instantly!
+    const savedEmail = localStorage.getItem("dev_t_email");
+    const visitorId = localStorage.getItem("dev_t_visitor_id");
+
+    if (savedEmail && visitorId) {
+      fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: savedEmail, interests: newProjects, visitorId }),
+      }).catch(console.error); // Silently catch errors so UI isn't interrupted
+    }
   };
 
   const handleJoinWaitlist = async (e: React.FormEvent) => {
@@ -292,7 +318,7 @@ export default function WaitlistHub() {
                   key={project.id}
                   variants={fadeUp}
                   whileHover={{ y: -5 }}
-                  onClick={() => toggleProject(project.id)}
+                  onClick={() => toggleProject(project.id, project.title)}
                   className={`group relative cursor-pointer rounded-2xl p-6 bg-[#0a0a0a] border transition-all duration-300 ${isSelected ? "border-white/30 bg-white/5 shadow-[0_0_20px_rgba(255,255,255,0.05)]" : "border-white/5 hover:bg-white/5"
                     } ${project.borderHover} ${project.glow}`}
                 >

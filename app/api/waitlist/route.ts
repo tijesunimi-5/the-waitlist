@@ -15,11 +15,10 @@ export async function POST(req: Request) {
 
     // Check if email already exists
     const existingUser = await Waitlist.findOne({ email });
+
     if (existingUser) {
-      // If they exist, update their interests instead of failing
-      existingUser.interests = Array.from(
-        new Set([...existingUser.interests, ...interests]),
-      );
+      // OVERWRITE interests so if they unclick, it gets removed in the DB
+      existingUser.interests = interests;
       await existingUser.save();
       return NextResponse.json(
         { message: "Waitlist updated successfully" },
@@ -27,7 +26,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Create new entry
+    // Create new entry if they don't exist
     const newEntry = await Waitlist.create({ email, interests, visitorId });
 
     return NextResponse.json(
