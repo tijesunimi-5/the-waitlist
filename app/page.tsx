@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
-import { ArrowRight, Check, HeartPulse, Sparkles, BrainCircuit, ExternalLink, Loader2 } from "lucide-react";
-import VisitorTracker from "@/components/ClientTracker";
+import { ArrowRight, Check, HeartPulse, Sparkles, BrainCircuit, ExternalLink, Loader2, Cpu, Stethoscope, Palette, ChevronDown } from "lucide-react";
 
 // --- DATA ---
 const PROJECTS = [
@@ -39,7 +38,34 @@ const PROJECTS = [
   // },
 ];
 
-// --- ANIMATION VARIANTS (Fixed TS Errors) ---
+const COLLAB_ROLES = [
+  {
+    title: "Tech & Engineering",
+    icon: Cpu,
+    color: "text-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/20",
+    skills: ["Embedded Systems (ESP32, IoT)", "AI / Machine Learning", "Web Dev (Front/Backend)"]
+  },
+  {
+    title: "Health & Research",
+    icon: Stethoscope,
+    color: "text-teal-400",
+    bg: "bg-teal-500/10",
+    border: "border-teal-500/20",
+    skills: ["Medical Students", "Nurses / Healthcare Pros", "Health Researchers"]
+  },
+  {
+    title: "Creative & Growth",
+    icon: Palette,
+    color: "text-purple-400",
+    bg: "bg-purple-500/10",
+    border: "border-purple-500/20",
+    skills: ["UI/UX Designers", "Content Creators", "Community & Marketing"]
+  }
+];
+
+// --- ANIMATION VARIANTS ---
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
@@ -61,7 +87,15 @@ export default function WaitlistHub() {
   const [toast, setToast] = useState<{ message: string; visible: boolean }>({ message: "", visible: false });
 
   // Collab Form State
-  const [collabForm, setCollabForm] = useState({ name: "", email: "", role: "", project: "efaa", message: "" });
+  const [showCollabForm, setShowCollabForm] = useState(false);
+  const [collabForm, setCollabForm] = useState({
+    name: "",
+    email: "",
+    role: "",
+    area: "Tech & Engineering",
+    project: "efaa",
+    message: ""
+  });
   const [isCollabSubmitting, setIsCollabSubmitting] = useState(false);
 
   // Tracker State
@@ -71,8 +105,6 @@ export default function WaitlistHub() {
   useEffect(() => {
     sessionStartTime.current = Date.now();
 
-    // 1. Handle Saved Email Hydration
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     const loadSavedData = () => {
       const savedEmail = localStorage.getItem("dev_t_email");
       if (savedEmail) {
@@ -82,7 +114,6 @@ export default function WaitlistHub() {
     };
     loadSavedData();
 
-    // 2. Silent Device Tracker
     let visitorId = localStorage.getItem("dev_t_visitor_id");
     if (!visitorId) {
       visitorId = crypto.randomUUID();
@@ -109,7 +140,6 @@ export default function WaitlistHub() {
   const toggleProject = (id: string, title: string) => {
     let newProjects: string[];
 
-    // Check if we are adding or removing
     if (selectedProjects.includes(id)) {
       newProjects = selectedProjects.filter((p) => p !== id);
       if (newProjects.length === 0) {
@@ -122,10 +152,8 @@ export default function WaitlistHub() {
       showToast(`Added ${title} to your waitlist! 🚀`);
     }
 
-    // Update local state so UI changes instantly
     setSelectedProjects(newProjects);
 
-    // BACKGROUND AUTO-SYNC: If we know their email, save it to the DB instantly!
     const savedEmail = localStorage.getItem("dev_t_email");
     const visitorId = localStorage.getItem("dev_t_visitor_id");
 
@@ -134,7 +162,7 @@ export default function WaitlistHub() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: savedEmail, interests: newProjects, visitorId }),
-      }).catch(console.error); // Silently catch errors so UI isn't interrupted
+      }).catch(console.error);
     }
   };
 
@@ -183,7 +211,8 @@ export default function WaitlistHub() {
         localStorage.setItem("dev_t_email", collabForm.email);
       }
 
-      setCollabForm({ name: "", email: collabForm.email, role: "", project: "efaa", message: "" });
+      setCollabForm({ name: "", email: collabForm.email, role: "", area: "Tech & Engineering", project: "efaa", message: "" });
+      setShowCollabForm(false);
       showToast("Application received! I'll be in touch. 🤝");
     } catch (error) {
       console.error(error);
@@ -195,8 +224,7 @@ export default function WaitlistHub() {
 
   return (
     <div className="min-h-screen bg-black text-gray-100 font-sans selection:bg-purple-500/30 overflow-hidden relative">
-      <VisitorTracker />
-      {/* Background Glow Orbs (More saturated for black theme) */}
+      {/* Background Glow Orbs */}
       <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-purple-600/30 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-150 h-150 bg-blue-600/20 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute top-[40%] left-[50%] -translate-x-1/2 w-[800px] h-[400px] bg-teal-600/10 blur-[180px] rounded-full pointer-events-none" />
@@ -322,7 +350,6 @@ export default function WaitlistHub() {
                   className={`group relative cursor-pointer rounded-2xl p-6 bg-[#0a0a0a] border transition-all duration-300 ${isSelected ? "border-white/30 bg-white/5 shadow-[0_0_20px_rgba(255,255,255,0.05)]" : "border-white/5 hover:bg-white/5"
                     } ${project.borderHover} ${project.glow}`}
                 >
-                  {/* Decorative Background Gradient */}
                   <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-b ${project.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none`} />
 
                   <div className="relative z-10">
@@ -356,136 +383,184 @@ export default function WaitlistHub() {
           </div>
         </motion.section>
 
-        {/* --- VISION SECTION --- */}
-        <motion.section
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          variants={fadeUp}
-          className="relative rounded-3xl overflow-hidden border border-white/10 p-12 md:p-20 text-center bg-[#050505]"
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-900/10 via-blue-900/10 to-teal-900/10 animate-pulse" style={{ animationDuration: '4s' }} />
-
-          <div className="relative z-10 max-w-3xl mx-auto">
-            <Sparkles className="mx-auto mb-6 text-purple-400 opacity-50" size={32} />
-            <h2 className="text-2xl md:text-4xl font-medium leading-relaxed text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-500">
-              &quot;I&apos;m not just building apps. I&apos;m building solutions for real life.&quot;
-            </h2>
-          </div>
-        </motion.section>
-
-        {/* --- COLLABORATE SECTION --- */}
+        {/* --- NEW COLLABORATE / VOLUNTEER SECTION --- */}
         <motion.section
           id="collaborate"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
           variants={staggerContainer}
-          className="grid md:grid-cols-2 gap-16 items-start"
+          className="max-w-5xl mx-auto"
         >
-          <motion.div variants={fadeUp} className="space-y-10">
+          <motion.div variants={fadeUp} className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-6 text-white">Want to build with me?</h2>
+            <p className="text-gray-400 leading-relaxed text-lg max-w-2xl mx-auto">
+              I&apos;m building real-world solutions across health, AI, and human-centered systems. If you have the skills or passion, you can be part of it.
+            </p>
+          </motion.div>
+
+          {/* Role Categories Grid */}
+          <motion.div variants={fadeUp} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            {COLLAB_ROLES.map((role, i) => {
+              const Icon = role.icon;
+              return (
+                <div key={i} className={`p-6 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors group cursor-default`}>
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 border ${role.bg} ${role.border}`}>
+                    <Icon size={24} className={`${role.color} group-hover:scale-110 transition-transform`} />
+                  </div>
+                  <h3 className="text-xl font-semibold text-white mb-4">{role.title}</h3>
+                  <ul className="space-y-3">
+                    {role.skills.map((skill, idx) => (
+                      <li key={idx} className="flex items-center gap-2 text-sm text-gray-400">
+                        <div className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </motion.div>
+
+          {/* What you'll gain (Refactored to row) */}
+          <motion.div variants={fadeUp} className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 border-t border-white/5 pt-16">
             <div>
-              <h2 className="text-3xl font-bold mb-4 text-white">Want to build with me?</h2>
-              <p className="text-gray-400 leading-relaxed text-lg">
-                Great products are rarely built in isolation. I&apos;m looking for passionate individuals to join me on this journey. But this isn&apos;t just about free labor—it&apos;s about mutual growth.
-              </p>
+              <h4 className="text-white font-medium mb-2 text-lg">Portfolio Power</h4>
+              <p className="text-sm text-gray-400 leading-relaxed">Work on high-impact, real-world applications that solve actual human problems. Perfect for resumes.</p>
             </div>
-
-            <div className="space-y-6">
-              <h3 className="text-xl font-semibold text-white border-b border-white/10 pb-2">What you&apos;ll gain:</h3>
-
-              <div className="space-y-6">
-                <div className="flex gap-4">
-                  <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
-                    <Sparkles size={20} className="text-purple-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-white font-medium mb-1 text-lg">Portfolio Power</h4>
-                    <p className="text-sm text-gray-400 leading-relaxed">Work on high-impact, real-world applications that solve actual human problems. Perfect for resumes.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                    <BrainCircuit size={20} className="text-blue-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-white font-medium mb-1 text-lg">Skill Acceleration</h4>
-                    <p className="text-sm text-gray-400 leading-relaxed">Get hands-on with cutting-edge tech (AI integration, Next.js App Router, advanced state management).</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <div className="w-12 h-12 rounded-full bg-teal-500/10 border border-teal-500/20 flex items-center justify-center shrink-0">
-                    <HeartPulse size={20} className="text-teal-400" />
-                  </div>
-                  <div>
-                    <h4 className="text-white font-medium mb-1 text-lg">Future Opportunities</h4>
-                    <p className="text-sm text-gray-400 leading-relaxed">As these projects scale, early contributors will be first in line for equity, revenue share, or founding roles.</p>
-                  </div>
-                </div>
-              </div>
+            <div>
+              <h4 className="text-white font-medium mb-2 text-lg">Skill Acceleration</h4>
+              <p className="text-sm text-gray-400 leading-relaxed">Get hands-on with cutting-edge tech (AI integration, Next.js App Router, advanced state management).</p>
+            </div>
+            <div>
+              <h4 className="text-white font-medium mb-2 text-lg">Future Opportunities</h4>
+              <p className="text-sm text-gray-400 leading-relaxed">As these projects scale, early contributors will be first in line for equity, revenue share, or founding roles.</p>
             </div>
           </motion.div>
 
-          <motion.form variants={fadeUp} onSubmit={handleCollabSubmit} className="bg-[#050505] border border-white/10 rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl">
-            <div className="grid grid-cols-2 gap-5">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-400">Name</label>
-                <input
-                  required
-                  type="text"
-                  value={collabForm.name}
-                  onChange={e => setCollabForm({ ...collabForm, name: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-400">Role / Skill</label>
-                <input
-                  required
-                  type="text"
-                  placeholder="e.g. UX Designer"
-                  value={collabForm.role}
-                  onChange={e => setCollabForm({ ...collabForm, role: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white"
-                />
-              </div>
-            </div>
+          {/* Requirements Note */}
+          <motion.div variants={fadeUp} className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-teal-500/10 border border-white/10 rounded-2xl p-8 text-center max-w-3xl mx-auto mb-12">
+            <p className="text-xl font-medium text-white mb-2">You don&apos;t need to be perfect.</p>
+            <p className="text-gray-400">You just need to be willing to learn, contribute, and build something meaningful.</p>
+          </motion.div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400">Project of Interest</label>
-              <select
-                value={collabForm.project}
-                onChange={e => setCollabForm({ ...collabForm, project: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white appearance-none"
+          {/* Form Trigger & Expandable Form */}
+          <motion.div variants={fadeUp} className="text-center">
+            {!showCollabForm && (
+              <button
+                onClick={() => setShowCollabForm(true)}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-medium px-8 py-4 rounded-xl transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(147,51,234,0.3)] flex items-center gap-2 mx-auto"
               >
-                <option value="efaa" className="bg-black">EFAA (Emergency First-Aid)</option>
-                <option value="jesus-connect" className="bg-black">Jesus Connect</option>
-                {/* <option value="cliva" className="bg-black">Cliva (AI Sales)</option> */}
-                <option value="any" className="bg-black">Wherever I&apos;m needed</option>
-              </select>
-            </div>
+                👉 Apply to Collaborate
+              </button>
+            )}
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400">Why do you want to join?</label>
-              <textarea
-                required
-                rows={3}
-                value={collabForm.message}
-                onChange={e => setCollabForm({ ...collabForm, message: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors resize-none text-white"
-              />
-            </div>
+            <AnimatePresence>
+              {showCollabForm && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0, y: -20 }}
+                  animate={{ opacity: 1, height: "auto", y: 0 }}
+                  exit={{ opacity: 0, height: 0, y: -20 }}
+                  className="overflow-hidden"
+                >
+                  <form onSubmit={handleCollabSubmit} className="bg-[#050505] border border-white/10 rounded-2xl p-6 md:p-8 space-y-5 shadow-2xl max-w-2xl mx-auto text-left mt-8">
+                    <div className="flex justify-between items-center mb-2">
+                      <h3 className="text-xl font-semibold text-white">Application Form</h3>
+                      <button type="button" onClick={() => setShowCollabForm(false)} className="text-gray-500 hover:text-white text-sm">Cancel</button>
+                    </div>
 
-            <button
-              type="submit"
-              disabled={isCollabSubmitting}
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-medium py-3.5 rounded-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(147,51,234,0.3)]"
-            >
-              {isCollabSubmitting ? <Loader2 className="animate-spin" size={18} /> : "Submit Application"}
-            </button>
-          </motion.form>
+                    <div className="grid grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-400">Name</label>
+                        <input
+                          required
+                          type="text"
+                          value={collabForm.name}
+                          onChange={e => setCollabForm({ ...collabForm, name: e.target.value })}
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-400">Email</label>
+                        <input
+                          required
+                          type="email"
+                          value={collabForm.email}
+                          onChange={e => setCollabForm({ ...collabForm, email: e.target.value })}
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-400">Area of Interest</label>
+                        <div className="relative">
+                          <select
+                            value={collabForm.area}
+                            onChange={e => setCollabForm({ ...collabForm, area: e.target.value })}
+                            className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white appearance-none"
+                          >
+                            <option className="bg-black">Tech & Engineering</option>
+                            <option className="bg-black">Health & Research</option>
+                            <option className="bg-black">Creative & Growth</option>
+                          </select>
+                          <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-400">Specific Role/Skill</label>
+                        <input
+                          required
+                          type="text"
+                          placeholder="e.g. UX Designer"
+                          value={collabForm.role}
+                          onChange={e => setCollabForm({ ...collabForm, role: e.target.value })}
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-400">Target Project</label>
+                      <div className="relative">
+                        <select
+                          value={collabForm.project}
+                          onChange={e => setCollabForm({ ...collabForm, project: e.target.value })}
+                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors text-white appearance-none"
+                        >
+                          <option value="efaa" className="bg-black">EFAA (Emergency First-Aid)</option>
+                          <option value="jesus-connect" className="bg-black">Jesus Connect</option>
+                          {/* <option value="cliva" className="bg-black">Cliva (AI Sales)</option> */}
+                          <option value="any" className="bg-black">Wherever I&apos;m needed</option>
+                        </select>
+                        <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium text-gray-400">Why do you want to join?</label>
+                      <textarea
+                        required
+                        rows={3}
+                        value={collabForm.message}
+                        onChange={e => setCollabForm({ ...collabForm, message: e.target.value })}
+                        className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:outline-none focus:border-purple-500/50 transition-colors resize-none text-white"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isCollabSubmitting}
+                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-medium py-3.5 rounded-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(147,51,234,0.3)] mt-4"
+                    >
+                      {isCollabSubmitting ? <Loader2 className="animate-spin" size={18} /> : "Submit Application"}
+                    </button>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         </motion.section>
 
         {/* --- FINAL CTA --- */}
@@ -496,7 +571,6 @@ export default function WaitlistHub() {
           variants={fadeUp}
           className="text-center py-24 border-t border-white/5 relative"
         >
-          {/* Subtle background glow for bottom section */}
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg h-[200px] bg-purple-600/10 blur-[100px] rounded-t-full pointer-events-none" />
 
           <h2 className="text-4xl font-bold mb-6 text-white relative z-10">Be part of the story.</h2>
