@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { ArrowRight, Check, HeartPulse, Sparkles, BrainCircuit, ExternalLink, Loader2, Cpu, Stethoscope, Palette, ChevronDown } from "lucide-react";
+import VisitorTracker from "@/components/ClientTracker";
 
 // --- DATA ---
 const PROJECTS = [
@@ -224,6 +225,7 @@ export default function WaitlistHub() {
 
   return (
     <div className="min-h-screen bg-black text-gray-100 font-sans selection:bg-purple-500/30 overflow-hidden relative">
+      <VisitorTracker />
       {/* Background Glow Orbs */}
       <div className="absolute top-[-10%] left-[-10%] w-125 h-125 bg-purple-600/30 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-150 h-150 bg-blue-600/20 blur-[150px] rounded-full pointer-events-none" />
